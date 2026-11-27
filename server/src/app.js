@@ -1,7 +1,7 @@
 import express from "express";
 import cors from "cors";
 import cookieParser from "cookie-parser";
-import { errorHandler } from "./middlewares/error.middleware.js";
+import { errorHandler } from "./middlewares/errorHandler.middleware.js";
 import { HTTP_STATUS } from "./constants/constants.js";
 import { ENV } from "./config/env.config.js";
 
@@ -40,4 +40,4 @@ app.get("/health/cron", (req, res) => {
 
 app.use(errorHandler);
 
-export { app };
+export default app;

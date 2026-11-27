@@ -1,6 +1,7 @@
 import http from "node:http";
 import app from "./app.js";
 import { ENV } from "./config/env.config.js";
+import connectDB from "./config/db.config.js";
 
 const port = ENV.PORT;
 

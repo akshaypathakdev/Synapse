@@ -5,7 +5,7 @@ import { ENV } from "./env.config.js";
 const connectDB = async () => {
   try {
     const connectionInstance = await mongoose.connect(
-      `${ENV.MONGODB_URI}/${DB_NAME}`
+      `${ENV.DB_URI}${DB_NAME}`
     );
 
     console.log(

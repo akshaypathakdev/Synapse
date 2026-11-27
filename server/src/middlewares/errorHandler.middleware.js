@@ -1,4 +1,4 @@
-import { HTTP_STATUS } from "../constants/constants";
+import { HTTP_STATUS } from "../constants/constants.js";
 
 const errorHandler = (err, req, res, next) => {
   const statusCode = err.statusCode || HTTP_STATUS.INTERNAL_SERVER_ERROR;

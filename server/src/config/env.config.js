@@ -2,7 +2,8 @@ export const ENV = {
   NODE_ENV: process.env.NODE_ENV || "development",
   PORT: process.env.PORT || 8080,
 
-  MONGODB_URI: process.env.MONGODB_URI,
+  DB_URI: process.env.MONGODB_URI,
+  DB_NAME: process.env.DB_NAME,
 
   JWT_ACCESS_SECRET: process.env.JWT_ACCESS_SECRET,
   JWT_ACCESS_EXPIRY: process.env.JWT_ACCESS_EXPIRY || "15m",
