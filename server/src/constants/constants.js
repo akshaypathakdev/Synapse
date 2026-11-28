@@ -1,7 +1,7 @@
-// export const USER_ROLES = {
-//   ADMIN: "admin",
-//   MEMBER: "member",
-// };
+export const USER_ROLES = {
+  ADMIN: "admin",
+  MEMBER: "member",
+};
 
 export const DB_NAME = "synapseDB";
 
@@ -19,19 +19,6 @@ export const HTTP_STATUS = {
 
   INTERNAL_SERVER_ERROR: 500,
   SERVICE_UNAVAILABLE: 503,
-};
-
-export const API_MESSAGES = {
-  SUCCESS: "Request successful",
-  CREATED: "Resource created successfully",
-  UPDATED: "Resource updated successfully",
-  DELETED: "Resource deleted successfully",
-
-  BAD_REQUEST: "Bad request",
-  UNAUTHORIZED: "Unauthorized access",
-  FORBIDDEN: "Access forbidden",
-  NOT_FOUND: "Resource not found",
-  INTERNAL_SERVER_ERROR: "Internal server error",
 };
 
 export const SOCKET_EVENTS = {
