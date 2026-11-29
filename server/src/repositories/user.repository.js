@@ -23,7 +23,7 @@ const findUserById = async (userId) => {
 
 const findUserByEmailOrUsername = async (username, email) => {
   const existedUser = await User.findOne({
-    $or: [{ username }, { email }],
+    $or: [...(username ? [{ username }] : []), ...(email ? [{ email }] : [])],
   });
 
   if (existedUser) {
@@ -32,6 +32,20 @@ const findUserByEmailOrUsername = async (username, email) => {
       "User with email or username already exists"
     );
   }
+};
+
+const getUserByEmailOrUsername = async (username, email) => {
+  // Dynamically builds the $or query using only the provided username/email,
+  // excluding missing identifiers to avoid unintended database matches.
+  const user = await User.findOne({
+    $or: [...(username ? [{ username }] : []), ...(email ? [{ email }] : [])],
+  });
+
+  if (!user) {
+    throw new ApiError(404, "User does not exist");
+  }
+
+  return user;
 };
 
 const createUser = async ({ username, fullName, email, password }) => {
@@ -45,19 +59,6 @@ const createUser = async ({ username, fullName, email, password }) => {
   return user;
 };
 
-const getNewUserById = async (id) => {
-  const createdUser = await User.findById(id).select("-password -refreshToken");
-
-  if (!createdUser) {
-    throw new ApiError(
-      HTTP_STATUS.INTERNAL_SERVER_ERROR,
-      "Something went wrong while registering the user"
-    );
-  }
-
-  return createdUser;
-};
-
 const getUserById = async (id) => {
   const user = await User.findById(id).select("-password -refreshToken");
 
@@ -68,10 +69,134 @@ const getUserById = async (id) => {
   return user;
 };
 
+const unsetRefreshToken = async (userId) => {
+  const user = await User.findByIdAndUpdate(userId, {
+    $unset: {
+      refreshToken: 1,
+    },
+  });
+
+  return user;
+};
+
+const searchUsers = async ({ searchRegex, page, limit, userId }) => {
+  const pipeline = [
+    {
+      $match: {
+        ...(userId && {
+          _id: { $ne: new mongoose.Types.ObjectId(userId) },
+        }),
+        $or: [{ username: searchRegex }, { fullName: searchRegex }],
+      },
+    },
+    {
+      $sort: {
+        username: 1,
+        _id: 1,
+      },
+    },
+    {
+      $project: {
+        username: 1,
+        fullName: 1,
+        avatar: 1,
+      },
+    },
+  ];
+
+  const result = await User.aggregatePaginate(User.aggregate(pipeline), {
+    page,
+    limit,
+  });
+
+  return result;
+};
+
+const updateUserBio = async (userId, bio) => {
+  const user = await User.findByIdAndUpdate(
+    userId,
+    {
+      $set: {
+        bio,
+      },
+    },
+    {
+      returnDocument: "after",
+      runValidators: true,
+    }
+  ).select("-password -refreshToken");
+
+  if (!user) {
+    throw new ApiError(HTTP_STATUS.NOT_FOUND, "User not found");
+  }
+
+  return user;
+};
+
+const findUserByUsername = async (username, userId) => {
+  const existingUser = await User.findOne({
+    username,
+    _id: { $ne: userId },
+  });
+
+  return existingUser;
+};
+
+const updateUserDetails = async (userId, updateFields) => {
+  const user = await User.findByIdAndUpdate(
+    userId,
+    {
+      $set: updateFields,
+    },
+    {
+      returnDocument: "after",
+      runValidators: true,
+    }
+  ).select("-password -refreshToken");
+
+  if (!user) {
+    throw new ApiError(HTTP_STATUS.NOT_FOUND, "User not found");
+  }
+
+  return user;
+};
+
+const updateUserAvatar = async (userId, avatarUrl) => {
+  const oldUser = await User.findByIdAndUpdate(
+    userId,
+    {
+      $set: {
+        avatar: avatarUrl,
+      },
+    },
+    {
+      returnDocument: "before",
+      runValidators: true,
+    }
+  ).select("avatar");
+
+  if (!oldUser) {
+    throw new ApiError(HTTP_STATUS.NOT_FOUND, "User not found");
+  }
+
+  const user = await User.findById(userId).select("-password -refreshToken");
+
+  return {
+    user,
+    oldAvatar: oldUser.avatar,
+  };
+};
+
 export {
   findUserById,
   findUserByEmailOrUsername,
   createUser,
-  getNewUserById,
+  getUserByEmailOrUsername,
   getUserById,
+  unsetRefreshToken,
+  searchUsers,
+  updateUserBio,
+  findUserByUsername,
+  updateUserDetails,
+  updateUserAvatar
 };
