@@ -17,6 +17,12 @@ const ConversationSchema = new Schema(
       ref: "User",
       required: true,
     },
+
+    deletedFor: {
+      type: [Schema.Types.ObjectId],
+      ref: "User",
+      default: [],
+    },
   },
   {
     timestamps: true,
