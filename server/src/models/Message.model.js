@@ -1,5 +1,39 @@
 import mongoose, { Schema } from "mongoose";
 
+const AttachmentSchema = new Schema(
+  {
+    fileId: {
+      type: String,
+      required: true,
+    },
+
+    fileName: {
+      type: String,
+      required: true,
+      trim: true,
+    },
+
+    fileType: {
+      type: String,
+      required: true,
+    },
+
+    fileSize: {
+      type: Number,
+      required: true,
+      min: 1,
+    },
+
+    storageKey: {
+      type: String,
+      required: true,
+    },
+  },
+  {
+    _id: false,
+  }
+);
+
 const MessageSchema = new Schema(
   {
     conversationId: {
@@ -17,8 +51,13 @@ const MessageSchema = new Schema(
 
     content: {
       type: String,
-      required: true,
       trim: true,
+      default: "",
+    },
+
+    attachments: {
+      type: [AttachmentSchema],
+      default: [],
     },
 
     replyTo: {
@@ -41,5 +80,15 @@ const MessageSchema = new Schema(
     timestamps: true,
   }
 );
+
+// A message must contain text, an attachment, or both.
+MessageSchema.pre("validate", function () {
+  if (!this.content?.trim() && this.attachments.length === 0) {
+    this.invalidate(
+      "content",
+      "A message must contain text or at least one attachment."
+    );
+  }
+});
 
 export const Message = mongoose.model("Message", MessageSchema);

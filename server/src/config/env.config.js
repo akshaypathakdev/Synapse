@@ -12,6 +12,13 @@ export const ENV = {
   JWT_REFRESH_SHORT_EXPIRY: process.env.JWT_REFRESH_SHORT_EXPIRY || "10d",
   JWT_REFRESH_LONG_EXPIRY: process.env.JWT_REFRESH_LONG_EXPIRY || "1d",
 
+  B2_BUCKET_NAME: process.env.B2_BUCKET_NAME,
+  B2_KEY_ID: process.env.B2_KEY_ID,
+  B2_KEY_NAME: process.env.B2_KEY_NAME,
+  B2_APPLICATION_KEY: process.env.B2_APPLICATION_KEY,
+  B2_ENDPOINT: process.env.B2_ENDPOINT,
+  B2_REGION: process.env.B2_REGION,
+
   CLIENT_URL: process.env.CLIENT_URL || "http://localhost:5173/",
 
   AI_API_KEY: process.env.AI_API_KEY,
