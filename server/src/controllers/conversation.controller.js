@@ -74,4 +74,4 @@ const deleteConversation = asyncHandler(async (req, res) => {
     );
 });
 
-export { createConversation, getUserConversations, getConversationById };
+export { createConversation, getUserConversations, getConversationById, deleteConversation };
