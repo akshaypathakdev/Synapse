@@ -1,11 +1,9 @@
 import mongoose from "mongoose";
 import {
-  findConversation,
-  createConversation,
+  findOrCreateConversation,
   getUserConversations,
   getConversationById,
   hideConversationForUser,
-  restoreConversationForUser,
 } from "../repositories/conversation.repository.js";
 import { getUserById } from "../repositories/user.repository.js";
 import { ApiError } from "../utils/ApiError.util.js";
@@ -28,30 +26,10 @@ const createConversationService = async (userId, participantId) => {
   // Check whether the participant exists
   await getUserById(participantId);
 
-  // Return existing conversation if one already exists
+  // Find an existing conversation or create a new one
+  const result = await findOrCreateConversation(userId, participantId);
 
-  const existingConversation = await findConversation(userId, participantId);
-
-  if (existingConversation) {
-    // Restore conversation visibility for the requesting user
-    const conversation = await restoreConversationForUser(
-      existingConversation._id,
-      userId
-    );
-
-    return {
-      conversation,
-      created: false,
-    };
-  }
-
-  // Create a new conversation
-  const conversation = await createConversation(
-    [userId, participantId],
-    userId
-  );
-
-  return { conversation, created: true };
+  return result;
 };
 
 const getUserConversationsService = async (userId) => {

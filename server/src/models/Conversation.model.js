@@ -23,6 +23,12 @@ const ConversationSchema = new Schema(
       ref: "User",
       default: [],
     },
+
+    conversationKey: { //uniquely identifies a conversation to avoid duplicacy
+      type: String,
+      required: true,
+      unique: true,
+    },
   },
   {
     timestamps: true,
