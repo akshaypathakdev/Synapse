@@ -1,3 +1,4 @@
+import mongoose from "mongoose";
 import { Message } from "../models/Message.model.js";
 
 // Create a new message
@@ -11,11 +12,14 @@ const getMessagesByConversation = async (
   page = 1,
   limit = 20
 ) => {
+  // Convert conversation ID string into ObjectId
+  const objectId = new mongoose.Types.ObjectId(conversationId);
+
   // Build an aggregation pipeline to find and sort conversation messages
   const aggregate = Message.aggregate([
     {
       $match: {
-        conversationId,
+        conversationId: objectId,
         deletedAt: null,
       },
     },
@@ -58,7 +62,7 @@ const updateMessage = async (messageId, content) => {
       },
     },
     {
-      new: true,
+      returnDocument: "after",
       runValidators: true,
     }
   );
@@ -76,7 +80,7 @@ const deleteMessage = async (messageId) => {
         deletedAt: new Date(),
       },
     },
-    { new: true }
+    { returnDocument: "after" }
   );
 };
 

@@ -28,10 +28,13 @@ const createConversation = asyncHandler(async (req, res) => {
     );
 });
 
+// Get paginated conversations belonging to the current user
 const getUserConversations = asyncHandler(async (req, res) => {
   const userId = req.user._id;
+  const page = Number(req.query.page) || 1;
+  const limit = Number(req.query.limit) || 20;
 
-  const conversations = await getUserConversationsService(userId);
+  const conversations = await getUserConversationsService(userId, page, limit);
 
   return res
     .status(HTTP_STATUS.OK)
@@ -74,4 +77,9 @@ const deleteConversation = asyncHandler(async (req, res) => {
     );
 });
 
-export { createConversation, getUserConversations, getConversationById, deleteConversation };
+export {
+  createConversation,
+  getUserConversations,
+  getConversationById,
+  deleteConversation,
+};

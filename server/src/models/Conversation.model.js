@@ -1,4 +1,5 @@
 import mongoose, { Schema } from "mongoose";
+import mongooseAggregatePaginate from "mongoose-aggregate-paginate-v2";
 
 const ConversationSchema = new Schema(
   {
@@ -24,7 +25,8 @@ const ConversationSchema = new Schema(
       default: [],
     },
 
-    conversationKey: { //uniquely identifies a conversation to avoid duplicacy
+    conversationKey: {
+      //uniquely identifies a conversation to avoid duplicacy
       type: String,
       required: true,
       unique: true,
@@ -35,4 +37,5 @@ const ConversationSchema = new Schema(
   }
 );
 
+ConversationSchema.plugin(mongooseAggregatePaginate);
 export const Conversation = mongoose.model("Conversation", ConversationSchema);

@@ -1,5 +1,6 @@
 import { Conversation } from "../models/Conversation.model.js";
 import { generateConversationKey } from "../utils/conversationKey.util.js";
+import mongoose from "mongoose";
 
 // Algorithm for findOrCreateConversation
 // 1. generate a canonical conversation key from both participant IDs
@@ -67,13 +68,34 @@ const findOrCreateConversation = async (userId, participantId) => {
   };
 };
 
-const getUserConversations = async (userId) => {
-  return await Conversation.find({
-    participants: userId,
-    deletedFor: { $ne: userId },
-  })
-    .populate("participants", "fullName username avatar")
-    .sort({ updatedAt: -1 });
+// Get paginated conversations belonging to a user
+const getUserConversations = async (userId, page = 1, limit = 20) => {
+  // Build an aggregation pipeline to find and sort user conversations
+  const aggregate = Conversation.aggregate([
+    {
+      $match: {
+        participants: new mongoose.Types.ObjectId(userId),
+        deletedFor: { $ne: new mongoose.Types.ObjectId(userId) },
+      },
+    },
+    {
+      $sort: { updatedAt: -1, _id: -1 },
+    },
+  ]);
+
+  // Execute the aggregation with pagination
+  const result = await Conversation.aggregatePaginate(aggregate, {
+    page,
+    limit,
+  });
+
+  // Populate participant information
+  await Conversation.populate(result.docs, {
+    path: "participants",
+    select: "fullName username avatar",
+  });
+
+  return result;
 };
 
 const getConversationById = async (conversationId, userId) => {
@@ -93,7 +115,7 @@ const hideConversationForUser = async (conversationId, userId) => {
     {
       $addToSet: { deletedFor: userId },
     },
-    { new: true }
+    { returnDocument: "after" }
   );
 };
 
@@ -105,7 +127,7 @@ const updateConversationActivity = async (conversationId, senderId) => {
       $set: { updatedAt: new Date() },
       $pull: { deletedFor: { $in: [] } },
     },
-    { new: true }
+    { returnDocument: "after" }
   );
 };
 
