@@ -1,4 +1,5 @@
 import mongoose, { Schema } from "mongoose";
+import mongooseAggregatePaginate from "mongoose-aggregate-paginate-v2";
 
 const ReactionSchema = new Schema(
   {
@@ -25,7 +26,9 @@ const ReactionSchema = new Schema(
   }
 );
 
-// Prevent the same user from adding the same emoji to a message multiple times.
-ReactionSchema.index({ messageId: 1, userId: 1, emoji: 1 }, { unique: true });
+// A user can have only one reaction per message.
+ReactionSchema.index({ messageId: 1, userId: 1 }, { unique: true });
+
+ReactionSchema.plugin(mongooseAggregatePaginate);
 
 export const Reaction = mongoose.model("Reaction", ReactionSchema);
