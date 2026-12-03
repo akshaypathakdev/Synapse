@@ -40,10 +40,12 @@ app.get("/health/cron", (req, res) => {
 
 import userRouter from "./routes/user.routes.js";
 import conversationRouter from "./routes/conversation.routes.js";
+import messageRouter from "./routes/message.routes.js";
 
 //routes declaration
 app.use("/api/v1/users", userRouter);
 app.use("/api/v1/conversations", conversationRouter);
+app.use("/api/v1/messages", messageRouter);
 
 app.use(errorHandler);
 

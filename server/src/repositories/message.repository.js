@@ -1,0 +1,89 @@
+import { Message } from "../models/Message.model.js";
+
+// Create a new message
+const createMessage = async (messageData) => {
+  return await Message.create(messageData);
+};
+
+// Get messages belonging to a conversation
+const getMessagesByConversation = async (
+  conversationId,
+  page = 1,
+  limit = 20
+) => {
+  // Build an aggregation pipeline to find and sort conversation messages
+  const aggregate = Message.aggregate([
+    {
+      $match: {
+        conversationId,
+        deletedAt: null,
+      },
+    },
+    {
+      $sort: { createdAt: -1, _id: -1 },
+    },
+  ]);
+
+  // Execute the aggregation with pagination
+  const result = await Message.aggregatePaginate(aggregate, {
+    page,
+    limit,
+  });
+
+  // Populate sender information for the retrieved messages
+  await Message.populate(result.docs, {
+    path: "senderId",
+    select: "fullName username avatar",
+  });
+
+  return result;
+};
+
+// Get a particular message
+const getMessageById = async (messageId) => {
+  return await Message.findById(messageId);
+};
+
+// Update message content
+const updateMessage = async (messageId, content) => {
+  return await Message.findOneAndUpdate(
+    {
+      _id: messageId,
+      deletedAt: null,
+    },
+    {
+      $set: {
+        content,
+        editedAt: new Date(),
+      },
+    },
+    {
+      new: true,
+      runValidators: true,
+    }
+  );
+};
+
+// Soft-delete a message
+const deleteMessage = async (messageId) => {
+  return await Message.findOneAndUpdate(
+    {
+      _id: messageId,
+      deletedAt: null,
+    },
+    {
+      $set: {
+        deletedAt: new Date(),
+      },
+    },
+    { new: true }
+  );
+};
+
+export {
+  createMessage,
+  getMessagesByConversation,
+  getMessageById,
+  updateMessage,
+  deleteMessage,
+};

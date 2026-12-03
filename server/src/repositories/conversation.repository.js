@@ -97,9 +97,22 @@ const hideConversationForUser = async (conversationId, userId) => {
   );
 };
 
+// Update conversation activity and restore visibility for the recipient
+const updateConversationActivity = async (conversationId, senderId) => {
+  return await Conversation.findByIdAndUpdate(
+    conversationId,
+    {
+      $set: { updatedAt: new Date() },
+      $pull: { deletedFor: { $in: [] } },
+    },
+    { new: true }
+  );
+};
+
 export {
   findOrCreateConversation,
   getUserConversations,
   getConversationById,
   hideConversationForUser,
+  updateConversationActivity,
 };

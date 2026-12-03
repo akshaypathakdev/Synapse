@@ -1,4 +1,5 @@
 import mongoose, { Schema } from "mongoose";
+import mongooseAggregatePaginate from "mongoose-aggregate-paginate-v2";
 
 const AttachmentSchema = new Schema(
   {
@@ -90,5 +91,7 @@ MessageSchema.pre("validate", function () {
     );
   }
 });
+
+MessageSchema.plugin(mongooseAggregatePaginate);
 
 export const Message = mongoose.model("Message", MessageSchema);
