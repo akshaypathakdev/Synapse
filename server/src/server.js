@@ -2,10 +2,14 @@ import http from "node:http";
 import app from "./app.js";
 import { ENV } from "./config/env.config.js";
 import connectDB from "./config/db.config.js";
+import initializeSocket from "./sockets/socket.js";
 
 const port = ENV.PORT;
 
 const httpServer = http.createServer(app);
+
+//attach socket.io to the existing HTTP server
+const io = initializeSocket(httpServer);
 
 const startServer = async () => {
   try {
