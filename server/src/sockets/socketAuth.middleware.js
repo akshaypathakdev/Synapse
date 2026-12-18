@@ -36,6 +36,7 @@ const socketAuth = async (socket, next) => {
 
         next();
     } catch (error) {
+        console.error("Socket Authentication Error:", error);
         next(new Error(error?.message || "Authentication failed"));
     }
 };

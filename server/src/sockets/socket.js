@@ -12,6 +12,17 @@ const initializeSocket = (httpServer) => {
     },
   });
 
+  // // Detect low-level Engine.IO connections
+  // io.engine.on("connection", (socket) => {
+  //   console.log("Engine.IO connected:", socket.id);
+  // });
+
+  // Debug incoming Engine.IO connections
+  io.engine.on("connection_error", (err) => {
+    console.log("Socket Engine Error:", err.message);
+    console.log("Error code:", err.code);
+  });
+
   // Authenticate incoming connections
   io.use(socketAuth);
 

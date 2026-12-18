@@ -11,6 +11,8 @@ const httpServer = http.createServer(app);
 //attach socket.io to the existing HTTP server
 const io = initializeSocket(httpServer);
 
+//we set the io to application level so now we can use it anywhere in our application code without importing
+app.set("io", io);
 const startServer = async () => {
   try {
     await connectDB();
