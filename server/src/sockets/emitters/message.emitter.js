@@ -1,0 +1,40 @@
+import { MESSAGE_EVENTS } from "../events/message.events.js";
+import { getConversationRoomId } from "../rooms/conversation.room.js";
+
+// Emit a new message to everyone in the conversation room
+const emitNewMessage = (io, message) => {
+    const roomId = getConversationRoomId(message.conversationId);
+
+    // To fetch a room of roomId
+    // const room = io.sockets.adapter.rooms.get(roomId);
+
+    io.to(roomId).emit(MESSAGE_EVENTS.NEW, message);
+};
+
+const emitUpdateMessage = (io, message) => {
+    const roomId = getConversationRoomId(message.conversationId);
+    io.to(roomId).emit(
+        MESSAGE_EVENTS.UPDATED,
+        message
+    );
+}
+
+const emitDeleteMessage = (io, message) => {
+    const roomId = getConversationRoomId(message.conversationId);
+
+    io.to(roomId).emit(
+        MESSAGE_EVENTS.DELETED,
+        {
+            messageId: message._id,
+            conversationId: message.conversationId,
+            deletedAt: message.deletedAt
+
+        }
+    );
+}
+
+export {
+    emitNewMessage,
+    emitUpdateMessage,
+    emitDeleteMessage
+};

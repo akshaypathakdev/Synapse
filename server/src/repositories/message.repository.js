@@ -3,7 +3,10 @@ import { Message } from "../models/Message.model.js";
 
 // Create a new message
 const createMessage = async (messageData) => {
-  return await Message.create(messageData);
+  const message = await Message.create(messageData);
+
+  return await Message.findById(message._id)
+    .populate("senderId", "fullName username avatar");
 };
 
 // Get messages belonging to a conversation
@@ -65,11 +68,11 @@ const updateMessage = async (messageId, content) => {
       returnDocument: "after",
       runValidators: true,
     }
-  );
+  ).populate("senderId", "fullName username avatar");;
 };
 
 // Soft-delete a message
-const deleteMessage = async (messageId) => {
+const softDeleteMessage = async (messageId) => {
   return await Message.findOneAndUpdate(
     {
       _id: messageId,
@@ -89,5 +92,5 @@ export {
   getMessagesByConversation,
   getMessageById,
   updateMessage,
-  deleteMessage,
+  softDeleteMessage,
 };

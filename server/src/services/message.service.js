@@ -4,7 +4,7 @@ import {
   getMessageById,
   getMessagesByConversation,
   updateMessage,
-  deleteMessage,
+  softDeleteMessage,
 } from "../repositories/message.repository.js";
 import {
   getConversationById,
@@ -29,7 +29,7 @@ const createMessageService = async (userId, messageData) => {
     throw new ApiError(HTTP_STATUS.NOT_FOUND, "Conversation not found");
   }
 
-  // Enforce the V1 attachment limit
+  // Enforce the Version 1 attachment limit
   if (!Array.isArray(attachments) || attachments.length > 1) {
     throw new ApiError(
       HTTP_STATUS.BAD_REQUEST,
@@ -168,7 +168,7 @@ const deleteMessageService = async (messageId, userId) => {
   }
 
   // Soft-delete the message
-  const deletedMessage = await deleteMessage(messageId);
+  const deletedMessage = await softDeleteMessage(messageId);
 
   return deletedMessage;
 };
