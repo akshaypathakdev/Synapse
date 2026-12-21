@@ -2,20 +2,26 @@ import {
     joinConversationRoom,
     leaveConversationRoom,
 } from "../rooms/conversation.room.js";
+
 import { CONVERSATION_EVENTS } from "../events/conversation.events.js";
+import typingHandler from "./typing.handler.js";
 
 const conversationHandler = (socket) => {
 
-    // Join a conversation room
-    socket.on(CONVERSATION_EVENTS.JOIN, async ({ conversationId }, callback) => {
+    // Initialize typing handler
+    const { stopTyping } = typingHandler(socket);
+
+    // Join conversation
+    socket.on(CONVERSATION_EVENTS.JOIN, async (data, callback) => {
         try {
+            const { conversationId } = data || {};
+
             await joinConversationRoom(socket, conversationId);
 
             callback?.({
                 success: true,
                 message: "Joined conversation successfully",
             });
-
         } catch (error) {
             callback?.({
                 success: false,
@@ -24,16 +30,20 @@ const conversationHandler = (socket) => {
         }
     });
 
-    // Leave a conversation room
-    socket.on(CONVERSATION_EVENTS.LEAVE, async ({ conversationId }, callback) => {
+    // Leave conversation
+    socket.on(CONVERSATION_EVENTS.LEAVE, async (data, callback) => {
         try {
+            const { conversationId } = data || {};
+
             await leaveConversationRoom(socket, conversationId);
+
+            // Automatically stop typing when leaving
+            stopTyping(conversationId);
 
             callback?.({
                 success: true,
                 message: "Left conversation successfully",
             });
-
         } catch (error) {
             callback?.({
                 success: false,
