@@ -72,6 +72,12 @@ const MessageSchema = new Schema(
       default: null,
     },
 
+    // Timestamp when the recipient acknowledged receiving the message
+    deliveredAt: {
+      type: Date,
+      default: null,
+    },
+
     deletedAt: {
       type: Date,
       default: null,
