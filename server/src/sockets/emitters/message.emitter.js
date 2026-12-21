@@ -35,8 +35,24 @@ const emitDeleteMessage = (io, message) => {
     );
 }
 
+const emitMessageRead = (io, result, conversationId, userId) => {
+    const readStatus = result.readStatus.find(
+        (status) => status.userId.toString() === userId.toString()
+    );
+
+    const roomId = getConversationRoomId(conversationId);
+
+    io.to(roomId).emit(MESSAGE_EVENTS.READ, {
+        conversationId,
+        userId,
+        lastReadMessageId: readStatus.lastReadMessageId,
+        lastReadAt: readStatus.lastReadAt,
+    });
+};
+
 export {
     emitNewMessage,
     emitUpdateMessage,
-    emitDeleteMessage
+    emitDeleteMessage,
+    emitMessageRead
 };

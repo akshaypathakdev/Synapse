@@ -4,7 +4,9 @@ import {
   getUserConversations,
   getConversationById,
   deleteConversation,
+  updateLastReadMessage
 } from "../controllers/conversation.controller.js";
+import { validateUpdateLastReadMessage } from "../validators/conversation.validator.js"
 import { verifyJWT } from "../middlewares/auth.middleware.js";
 
 const router = Router();
@@ -23,5 +25,12 @@ router.get("/:conversationId", getConversationById);
 
 // Delete a specific conversation
 router.delete("/:conversationId", deleteConversation);
+
+router.patch(
+  "/:conversationId/read",
+  validateUpdateLastReadMessage,
+  verifyJWT,
+  updateLastReadMessage
+);
 
 export default router;

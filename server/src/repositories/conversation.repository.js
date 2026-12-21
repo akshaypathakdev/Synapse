@@ -1,4 +1,5 @@
 import { Conversation } from "../models/Conversation.model.js";
+import { Message } from "../models/Message.model.js";
 import { generateConversationKey } from "../utils/conversationKey.util.js";
 import mongoose from "mongoose";
 
@@ -150,6 +151,52 @@ const getUserConversationParticipantIds = async (userId) => {
   ];
 };
 
+// Update a user's last-read message in a conversation
+const updateLastReadMessage = async (conversationId, userId, messageId) => {
+  // Verify that the message belongs to the conversation
+  const message = await Message.findOne({
+    _id: messageId,
+    conversationId,
+  }).select("createdAt");
+
+  if (!message) return null;
+
+  // Find the conversation and verify user membership
+  const conversation = await Conversation.findOne({
+    _id: conversationId,
+    participants: userId,
+  });
+
+  if (!conversation) return null;
+
+  // Find the user's existing read status
+  const readStatus = conversation.readStatus.find(
+    (status) => status.userId.toString() === userId.toString()
+  );
+
+  // Prevent the read position from moving backwards
+  if (readStatus?.lastReadAt && readStatus.lastReadAt >= message.createdAt) {
+    return conversation;
+  }
+
+  if (readStatus) {
+    // Update existing read status
+    readStatus.lastReadMessageId = messageId;
+    readStatus.lastReadAt = message.createdAt;
+  } else {
+    // Create read status for this participant
+    conversation.readStatus.push({
+      userId,
+      lastReadMessageId: messageId,
+      lastReadAt: message.createdAt,
+    });
+  }
+
+  await conversation.save();
+
+  return conversation;
+};
+
 
 export {
   findOrCreateConversation,
@@ -157,5 +204,6 @@ export {
   getConversationById,
   hideConversationForUser,
   updateConversationActivity,
-  getUserConversationParticipantIds
+  getUserConversationParticipantIds,
+  updateLastReadMessage
 };

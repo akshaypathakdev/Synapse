@@ -31,6 +31,27 @@ const ConversationSchema = new Schema(
       required: true,
       unique: true,
     },
+    
+    readStatus: [
+      {
+        userId: {
+          type: Schema.Types.ObjectId,
+          ref: "User",
+          required: true,
+        },
+
+        lastReadMessageId: {
+          type: Schema.Types.ObjectId,
+          ref: "Message",
+          default: null,
+        },
+
+        lastReadAt: {
+          type: Date,
+          default: null,
+        },
+      },
+    ],
   },
   {
     timestamps: true,

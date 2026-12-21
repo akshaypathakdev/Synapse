@@ -3,10 +3,12 @@ import {
   getConversationByIdService,
   getUserConversationsService,
   deleteConversationService,
+  updateLastReadMessageService
 } from "../services/conversation.service.js";
 import { ApiResponse } from "../utils/ApiResponse.util.js";
 import { asyncHandler } from "../utils/asyncHandler.util.js";
 import { HTTP_STATUS } from "../constants/constants.js";
+import { emitMessageRead } from "../sockets/emitters/message.emitter.js";
 
 const createConversation = asyncHandler(async (req, res) => {
   const userId = req.user._id;
@@ -77,9 +79,37 @@ const deleteConversation = asyncHandler(async (req, res) => {
     );
 });
 
+// Update last-read message
+const updateLastReadMessage = asyncHandler(async (req, res) => {
+  const userId = req.user._id;
+  const { conversationId } = req.params;
+  const { messageId } = req.body;
+
+  const conversation = await updateLastReadMessageService(
+    conversationId,
+    userId,
+    messageId
+  );
+
+  const io = req.app.get("io");
+
+  if (io) {
+    emitMessageRead(io, conversation, conversationId, userId);
+  }
+
+  return res.status(HTTP_STATUS.OK).json(
+    new ApiResponse(
+      HTTP_STATUS.OK,
+      conversation,
+      "Read status updated successfully."
+    )
+  );
+});
+
 export {
   createConversation,
   getUserConversations,
   getConversationById,
   deleteConversation,
+  updateLastReadMessage
 };

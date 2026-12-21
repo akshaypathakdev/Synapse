@@ -4,6 +4,7 @@ import {
   getUserConversations,
   getConversationById,
   hideConversationForUser,
+  updateLastReadMessage
 } from "../repositories/conversation.repository.js";
 import { getUserById } from "../repositories/user.repository.js";
 import { ApiError } from "../utils/ApiError.util.js";
@@ -80,9 +81,32 @@ const deleteConversationService = async (conversationId, userId) => {
   return conversation;
 };
 
+// Update the last-read message of a conversation
+const updateLastReadMessageService = async (
+  conversationId,
+  userId,
+  messageId
+) => {
+  const conversation = await updateLastReadMessage(
+    conversationId,
+    userId,
+    messageId
+  );
+
+  if (!conversation) {
+    throw new ApiError(
+      HTTP_STATUS.NOT_FOUND,
+      "Conversation or message not found."
+    );
+  }
+
+  return conversation;
+};
+
 export {
   createConversationService,
   getUserConversationsService,
   getConversationByIdService,
   deleteConversationService,
+  updateLastReadMessageService
 };
