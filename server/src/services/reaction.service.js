@@ -18,6 +18,7 @@ const validateMessageAccess = async (messageId, userId) => {
 
   const message = await getMessageById(messageId);
 
+  // console.log(message);
   if (!message || message.deletedAt) {
     throw new ApiError(HTTP_STATUS.NOT_FOUND, "Message not found");
   }
@@ -36,32 +37,40 @@ const validateMessageAccess = async (messageId, userId) => {
 
 // Add a new reaction or update the existing one
 const addOrUpdateReactionService = async (messageId, userId, emoji) => {
-  // Verify message access
   const message = await validateMessageAccess(messageId, userId);
 
-  // Validate emoji
   if (typeof emoji !== "string" || !emoji.trim()) {
     throw new ApiError(HTTP_STATUS.BAD_REQUEST, "Invalid reaction emoji");
   }
 
   try {
-    // Try creating a new reaction
     const reaction = await createReaction({
       messageId: message._id,
       userId,
       emoji: emoji.trim(),
     });
 
-    return { reaction, created: true };
+    return {
+      reaction,
+      created: true,
+      conversationId: message.conversationId,
+    };
   } catch (error) {
-    // If a reaction already exists, update its emoji instead
     if (error.code !== 11000) {
       throw error;
     }
 
-    const reaction = await updateReaction(message._id, userId, emoji.trim());
+    const reaction = await updateReaction(
+      message._id,
+      userId,
+      emoji.trim()
+    );
 
-    return { reaction, created: false };
+    return {
+      reaction,
+      created: false,
+      conversationId: message.conversationId,
+    };
   }
 };
 
@@ -94,8 +103,7 @@ const getMessageReactionsService = async (
 
 // Remove the current user's reaction
 const removeReactionService = async (messageId, userId) => {
-  // Verify message access
-  await validateMessageAccess(messageId, userId);
+  const message = await validateMessageAccess(messageId, userId);
 
   const reaction = await deleteReaction(messageId, userId);
 
@@ -103,7 +111,10 @@ const removeReactionService = async (messageId, userId) => {
     throw new ApiError(HTTP_STATUS.NOT_FOUND, "Reaction not found");
   }
 
-  return reaction;
+  return {
+    reaction,
+    conversationId: message.conversationId,
+  };
 };
 
 export {

@@ -11,6 +11,7 @@ const emitNewMessage = (io, message) => {
     io.to(roomId).emit(MESSAGE_EVENTS.NEW, message);
 };
 
+// Emit a updated message to everyone in the conversation room
 const emitUpdateMessage = (io, message) => {
     const roomId = getConversationRoomId(message.conversationId);
     io.to(roomId).emit(
@@ -19,6 +20,7 @@ const emitUpdateMessage = (io, message) => {
     );
 }
 
+// Emit a deleted message to everyone in the conversation room
 const emitDeleteMessage = (io, message) => {
     const roomId = getConversationRoomId(message.conversationId);
 

@@ -3,7 +3,12 @@ import mongoose from "mongoose";
 
 // Add a reaction to a message
 const createReaction = async (reactionData) => {
-  return await Reaction.create(reactionData);
+  const reaction = await Reaction.create(reactionData);
+
+  return await reaction.populate({
+    path: "userId",
+    select: "fullName username avatar",
+  });
 };
 
 // Update an existing reaction
@@ -12,11 +17,11 @@ const updateReaction = async (messageId, userId, emoji) => {
     { messageId, userId },
     { $set: { emoji } },
     {
-      returnDocument: 'after',
+      returnDocument: "after",
       runValidators: true,
       upsert: false,
     }
-  );
+  ).populate("userId", "fullName username avatar");
 };
 
 // Get paginated reactions belonging to a message
@@ -53,7 +58,7 @@ const deleteReaction = async (messageId, userId) => {
   return await Reaction.findOneAndDelete({
     messageId,
     userId,
-  });
+  }).populate("userId", "fullName username avatar");
 };
 
 export { createReaction, updateReaction, getMessageReactions, deleteReaction };

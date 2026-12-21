@@ -6,6 +6,7 @@ import {
 import { ApiResponse } from "../utils/ApiResponse.util.js";
 import { asyncHandler } from "../utils/asyncHandler.util.js";
 import { HTTP_STATUS } from "../constants/constants.js";
+import { emitNewOrUpdatedReaction, emitRemovedReaction } from "../sockets/emitters/reaction.emitter.js";
 
 // Add or update a reaction
 const addOrUpdateReaction = asyncHandler(async (req, res) => {
@@ -15,19 +16,21 @@ const addOrUpdateReaction = asyncHandler(async (req, res) => {
 
   const result = await addOrUpdateReactionService(messageId, userId, emoji);
 
+  const io = req.app.get("io");
+
+  if (io) emitNewOrUpdatedReaction(io, result);
+
   const statusCode = result.created ? HTTP_STATUS.CREATED : HTTP_STATUS.OK;
 
-  return res
-    .status(statusCode)
-    .json(
-      new ApiResponse(
-        statusCode,
-        result.reaction,
-        result.created
-          ? "Reaction added successfully"
-          : "Reaction updated successfully"
-      )
-    );
+  return res.status(statusCode).json(
+    new ApiResponse(
+      statusCode,
+      result.reaction,
+      result.created
+        ? "Reaction added successfully"
+        : "Reaction updated successfully"
+    )
+  );
 });
 
 // Get paginated reactions for a message
@@ -60,11 +63,19 @@ const removeReaction = asyncHandler(async (req, res) => {
   const userId = req.user._id;
   const { messageId } = req.params;
 
-  await removeReactionService(messageId, userId);
+  const result = await removeReactionService(messageId, userId);
 
-  return res
-    .status(HTTP_STATUS.OK)
-    .json(new ApiResponse(HTTP_STATUS.OK, {}, "Reaction removed successfully"));
+  const io = req.app.get("io");
+
+  if (io) emitRemovedReaction(io, result, messageId, userId);
+
+  return res.status(HTTP_STATUS.OK).json(
+    new ApiResponse(
+      HTTP_STATUS.OK,
+      result.reaction,
+      "Reaction removed successfully"
+    )
+  );
 });
 
 export { addOrUpdateReaction, getMessageReactions, removeReaction };
