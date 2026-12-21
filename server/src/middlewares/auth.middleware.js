@@ -11,8 +11,9 @@ const verifyJWT = asyncHandler(async (req, res, next) => {
       req.cookies?.accessToken ??
       req.header("Authorization")?.replace("Bearer ", "");
 
+    //console.log(token);
     if (!token) {
-      throw new ApiError(HTTP_STATUS.BAD_REQUEST, "Unauthorized request!");
+      throw new ApiError(HTTP_STATUS.UNAUTHORIZED, "Unauthorized request!");
     }
 
     const decodedToken = await jwt.verify(token, ENV.JWT_ACCESS_SECRET);
