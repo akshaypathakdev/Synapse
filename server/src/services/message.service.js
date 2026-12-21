@@ -29,6 +29,11 @@ const createMessageService = async (userId, messageData) => {
     throw new ApiError(HTTP_STATUS.NOT_FOUND, "Conversation not found");
   }
 
+  // Identify the recipient
+  const recipientId = conversation.participants.find(
+    (participant) => participant._id.toString() !== userId.toString()
+  )._id;
+
   // Enforce the Version 1 attachment limit
   if (!Array.isArray(attachments) || attachments.length > 1) {
     throw new ApiError(
@@ -66,7 +71,10 @@ const createMessageService = async (userId, messageData) => {
   // Update conversation activity
   await updateConversationActivity(conversationId);
 
-  return message;
+  return {
+    message,
+    recipientId,
+  };
 };
 
 const getConversationMessagesService = async (

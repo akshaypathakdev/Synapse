@@ -13,15 +13,17 @@ import { emitDeleteMessage, emitNewMessage, emitUpdateMessage } from "../sockets
 const createMessage = asyncHandler(async (req, res) => {
   const userId = req.user._id;
 
-  const message = await createMessageService(userId, req.body);
+  const { message, recipientId } = await createMessageService(
+    userId,
+    req.body
+  );
 
   // Architecture: REST API handles message validation, authorization, and database persistence.
-  // After successful creation, Socket.IO broadcasts the message to the conversation's room,
-  // ensuring only sockets belonging to authorized conversation participants receive it.
+  // Socket.IO broadcasts the message to the conversation and recipient's personal room.
   const io = req.app.get("io");
 
-  // Broadcast message to conversation participants
-  if (io) emitNewMessage(io, message);
+  // Broadcast message to conversation participants and recipient
+  if (io) emitNewMessage(io, message, recipientId);
 
   return res
     .status(HTTP_STATUS.CREATED)
@@ -66,7 +68,7 @@ const updateMessage = asyncHandler(async (req, res) => {
   const message = await updateMessageService(messageId, userId, content);
 
   const io = req.app.get("io");
-  if(io) emitUpdateMessage(io, message);
+  if (io) emitUpdateMessage(io, message);
 
   return res
     .status(HTTP_STATUS.OK)
@@ -84,7 +86,7 @@ const deleteMessage = asyncHandler(async (req, res) => {
 
   const io = req.app.get("io");
 
-  if(io) emitDeleteMessage(io, message);
+  if (io) emitDeleteMessage(io, message);
 
   return res
     .status(HTTP_STATUS.OK)

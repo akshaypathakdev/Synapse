@@ -4,7 +4,8 @@ import {
   getUserConversations,
   getConversationById,
   hideConversationForUser,
-  updateLastReadMessage
+  updateLastReadMessage,
+  getUnreadMessageCount
 } from "../repositories/conversation.repository.js";
 import { getUserById } from "../repositories/user.repository.js";
 import { ApiError } from "../utils/ApiError.util.js";
@@ -36,7 +37,24 @@ const createConversationService = async (userId, participantId) => {
 const getUserConversationsService = async (userId) => {
   const conversations = await getUserConversations(userId);
 
-  return conversations;
+  const updatedDocs = await Promise.all(
+    conversations.docs.map(async (conversation) => {
+      const unreadCount = await getUnreadMessageCount(
+        conversation._id,
+        userId
+      );
+
+      return {
+        ...conversation,
+        unreadCount,
+      };
+    })
+  );
+
+  return {
+    ...conversations,
+    docs: updatedDocs,
+  };
 };
 
 const getConversationByIdService = async (conversationId, userId) => {
@@ -103,10 +121,21 @@ const updateLastReadMessageService = async (
   return conversation;
 };
 
+// Get unread message count for a conversation
+const getUnreadMessageCountService = async (conversationId, userId) => {
+  const unreadCount = await getUnreadMessageCount(
+    conversationId,
+    userId
+  );
+
+  return unreadCount;
+};
+
 export {
   createConversationService,
   getUserConversationsService,
   getConversationByIdService,
   deleteConversationService,
-  updateLastReadMessageService
+  updateLastReadMessageService,
+  getUnreadMessageCount
 };

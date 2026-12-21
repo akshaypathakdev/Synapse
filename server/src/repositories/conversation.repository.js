@@ -153,7 +153,8 @@ const getUserConversationParticipantIds = async (userId) => {
 
 // Update a user's last-read message in a conversation
 const updateLastReadMessage = async (conversationId, userId, messageId) => {
-  // Verify that the message belongs to the conversation
+
+  // Verify that the message exists and belongs to the conversation
   const message = await Message.findOne({
     _id: messageId,
     conversationId,
@@ -161,7 +162,7 @@ const updateLastReadMessage = async (conversationId, userId, messageId) => {
 
   if (!message) return null;
 
-  // Find the conversation and verify user membership
+  // Find the conversation and verify that the user is a participant
   const conversation = await Conversation.findOne({
     _id: conversationId,
     participants: userId,
@@ -169,22 +170,34 @@ const updateLastReadMessage = async (conversationId, userId, messageId) => {
 
   if (!conversation) return null;
 
-  // Find the user's existing read status
+  // Find the existing read status belonging to the current user
   const readStatus = conversation.readStatus.find(
     (status) => status.userId.toString() === userId.toString()
   );
 
-  // Prevent the read position from moving backwards
-  if (readStatus?.lastReadAt && readStatus.lastReadAt >= message.createdAt) {
-    return conversation;
+  // Check whether the requested message is newer than the current read position
+  if (readStatus?.lastReadAt && readStatus?.lastReadMessageId) {
+
+    const currentReadTime = new Date(readStatus.lastReadAt).getTime();
+    const newReadTime = new Date(message.createdAt).getTime();
+
+    // Compare timestamps first, then ObjectIds when timestamps are identical
+    const isOlderMessage =
+      newReadTime < currentReadTime ||
+      (newReadTime === currentReadTime &&
+        messageId.toString() <= readStatus.lastReadMessageId.toString());
+
+    // Prevent the read position from moving backwards
+    if (isOlderMessage) return conversation;
   }
 
+  // Update the existing read status if one exists
   if (readStatus) {
-    // Update existing read status
     readStatus.lastReadMessageId = messageId;
     readStatus.lastReadAt = message.createdAt;
   } else {
-    // Create read status for this participant
+
+    // Create a new read status for this participant
     conversation.readStatus.push({
       userId,
       lastReadMessageId: messageId,
@@ -192,11 +205,56 @@ const updateLastReadMessage = async (conversationId, userId, messageId) => {
     });
   }
 
+  // Persist the updated read position
   await conversation.save();
 
   return conversation;
 };
 
+// Get unread message count for a user in a conversation
+const getUnreadMessageCount = async (conversationId, userId) => {
+
+  // Find the conversation and retrieve its read status
+  const conversation = await Conversation.findOne({
+    _id: conversationId,
+    participants: userId,
+  }).select("readStatus");
+
+  // If the conversation doesn't exist or the user isn't a participant
+  if (!conversation) return 0;
+
+  // Find the read status belonging to the current user
+  const readStatus = conversation.readStatus.find(
+    (status) => status.userId.toString() === userId.toString()
+  );
+
+  // Build a query to find unread incoming messages
+  const query = {
+    conversationId, // Only messages belonging to this conversation
+    senderId: { $ne: userId }, // Exclude messages sent by the current user
+    deletedAt: null, // Exclude deleted messages
+  };
+
+  // If the user has already read at least one message
+  if (readStatus?.lastReadAt && readStatus?.lastReadMessageId) {
+
+    // Find messages that appear after the last-read message
+    query.$or = [
+      // Messages created after the last-read timestamp
+      { createdAt: { $gt: readStatus.lastReadAt } },
+
+      // Messages with the same timestamp but a greater ObjectId
+      // This handles multiple messages having identical timestamps
+      {
+        createdAt: readStatus.lastReadAt,
+        _id: { $gt: readStatus.lastReadMessageId },
+      },
+    ];
+  }
+
+  // Count all messages matching the unread-message conditions
+  return await Message.countDocuments(query);
+};
 
 export {
   findOrCreateConversation,
@@ -205,5 +263,6 @@ export {
   hideConversationForUser,
   updateConversationActivity,
   getUserConversationParticipantIds,
-  updateLastReadMessage
+  updateLastReadMessage,
+  getUnreadMessageCount
 };
