@@ -131,10 +131,31 @@ const updateConversationActivity = async (conversationId, senderId) => {
   );
 };
 
+
+const getUserConversationParticipantIds = async (userId) => {
+  const conversations = await Conversation.find({
+    participants: userId,
+    deletedFor: { $ne: userId },
+  })
+    .select("participants")
+    .lean();
+
+  return [
+    ...new Set(
+      conversations
+        .flatMap((conversation) => conversation.participants)
+        .map((participantId) => participantId.toString())
+        .filter((participantId) => participantId !== userId.toString())
+    ),
+  ];
+};
+
+
 export {
   findOrCreateConversation,
   getUserConversations,
   getConversationById,
   hideConversationForUser,
   updateConversationActivity,
+  getUserConversationParticipantIds
 };
