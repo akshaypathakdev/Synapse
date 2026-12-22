@@ -1,0 +1,16 @@
+/* Font Family */
+
+:root {
+  --font-family-primary: "Geist Variable", sans-serif;
+}
+
+/* Global Typography */
+
+body {
+  font-family: var(--font-family-primary);
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}

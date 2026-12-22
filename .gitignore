@@ -55,6 +55,8 @@ PROJECT_TREE.md
 dependency-graph.html
 depgraph.js
 portCheck.js
+DesignPreviewPage.jsx
+ignoreTheme.css
 /rough
 /zrough
 /zscripts

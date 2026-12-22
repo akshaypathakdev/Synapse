@@ -1,0 +1,56 @@
+/* 1. RUSTIC ORANGE */
+
+/* Light */
+:root,
+[data-theme="light"] {
+  color-scheme: light;
+
+  --color-primary: #b96535;
+  --color-primary-hover: #a6532b;
+  --color-primary-active: #8e4524;
+  --color-primary-subtle: #f3e2d7;
+
+  --color-background: #f2f1ef;
+  --color-surface: #ffffff;
+  --color-surface-secondary: #e9e7e4;
+  --color-surface-hover: #e1ded9;
+
+  --color-text-primary: #232428;
+  --color-text-secondary: #62616a;
+  --color-text-muted: #92919a;
+
+  --color-border: #dedbd6;
+  --color-border-strong: #c9c4bd;
+
+  --color-success: #23a55a;
+  --color-warning: #c17a28;
+  --color-danger: #dc4545;
+  --color-info: #3985b8;
+}
+
+/* Dark */
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  --color-primary: #c87542;
+  --color-primary-hover: #d98a58;
+  --color-primary-active: #e5a071;
+  --color-primary-subtle: #432b20;
+
+  --color-background: #1a1a1d;
+  --color-surface: #222225;
+  --color-surface-secondary: #2b2b30;
+  --color-surface-hover: #36363d;
+
+  --color-text-primary: #f2f3f5;
+  --color-text-secondary: #b5bac1;
+  --color-text-muted: #80848e;
+
+  --color-border: #303035;
+  --color-border-strong: #414149;
+
+  --color-success: #23a55a;
+  --color-warning: #f0b232;
+  --color-danger: #f23f43;
+  --color-info: #00a8fc;
+}
