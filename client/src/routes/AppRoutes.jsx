@@ -5,6 +5,8 @@ import AppLayout from "../components/layout/AppLayout.jsx";
 import LoginPage from "../features/auth/pages/LoginPage.jsx";
 import RegisterPage from "../features/auth/pages/RegisterPage.jsx";
 
+import NotFoundPage from "../routes/NoteFoundPage.jsx";
+
 const AppRoutes = () => {
   return (
     <BrowserRouter>
@@ -16,6 +18,9 @@ const AppRoutes = () => {
 
           <Route path="/register" element={<RegisterPage />} />
 
+          <Route path="/404" element={<NotFoundPage />} />
+
+          <Route path="*" element={<NotFoundPage />} />
         </Route>
       </Routes>
     </BrowserRouter>
