@@ -1,15 +1,22 @@
-import { BrowserRouter, Routes, Route } from "react-router";
+import { BrowserRouter, Routes, Route, Navigate } from "react-router";
 
-// Temporary component for testing routes
-const Home = () => {
-  return <h1 className="text-3xl">Welcome to Synapse</h1>;
-};
+import AppLayout from "../components/layout/AppLayout.jsx";
+
+import LoginPage from "../features/auth/pages/LoginPage.jsx";
+import RegisterPage from "../features/auth/pages/RegisterPage.jsx";
 
 const AppRoutes = () => {
   return (
     <BrowserRouter>
       <Routes>
-        <Route path="/" element={<Home />} />
+        <Route element={<AppLayout />}>
+          <Route path="/" element={<Navigate to="/login" replace />} />
+
+          <Route path="/login" element={<LoginPage />} />
+
+          <Route path="/register" element={<RegisterPage />} />
+
+        </Route>
       </Routes>
     </BrowserRouter>
   );
