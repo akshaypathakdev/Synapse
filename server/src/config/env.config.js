@@ -19,7 +19,7 @@ export const ENV = {
   B2_ENDPOINT: process.env.B2_ENDPOINT,
   B2_REGION: process.env.B2_REGION,
 
-  CLIENT_URL: process.env.CLIENT_URL || "http://localhost:5173/",
+  CLIENT_URL: process.env.CLIENT_URL || "http://localhost:5173",
 
   AI_API_KEY: process.env.AI_API_KEY,
   AI_MODEL: process.env.AI_MODEL,
