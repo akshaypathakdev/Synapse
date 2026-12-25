@@ -5,7 +5,7 @@ import AppLayout from "../components/layout/AppLayout.jsx";
 import LoginPage from "../features/auth/pages/LoginPage.jsx";
 import RegisterPage from "../features/auth/pages/RegisterPage.jsx";
 
-import NotFoundPage from "../routes/NoteFoundPage.jsx";
+import NotFoundPage from "../routes/NotFoundPage.jsx";
 
 const AppRoutes = () => {
   return (
