@@ -41,6 +41,17 @@ const LoginPage = () => {
           required
         />
 
+        <label className="flex items-center gap-2 text-sm text-text-secondary cursor-pointer">
+          <input
+            type="checkbox"
+            name="rememberMe"
+            checked={formData.rememberMe}
+            onChange={handleChange}
+            className="h-4 w-4 accent-primary"
+          />
+          Remember me
+        </label>
+
         {error && (
           <p className="text-sm text-red-500" role="alert">
             {error}

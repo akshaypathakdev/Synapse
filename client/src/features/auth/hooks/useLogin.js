@@ -1,3 +1,4 @@
+
 import { useState } from "react";
 import { useLocation, useNavigate } from "react-router";
 import useAuth from "../../../hooks/useAuth.js";
@@ -7,6 +8,7 @@ import { authService } from "../services/auth.service";
 const INITIAL_FORM_DATA = {
     identifier: "",
     password: "",
+    rememberMe: false,
 };
 
 const useLogin = () => {
@@ -15,31 +17,26 @@ const useLogin = () => {
     const navigate = useNavigate();
     const location = useLocation();
 
-    // Form state
     const [formData, setFormData] = useState(INITIAL_FORM_DATA);
-
-    // UI state
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState("");
 
-    // Update form fields
     const handleChange = (event) => {
-        const { name, value } = event.target;
+        const { name, value, type, checked } = event.target;
 
         setFormData((previous) => ({
             ...previous,
-            [name]: value,
+            [name]: type === "checkbox" ? checked : value,
         }));
 
         if (error) setError("");
     };
 
-    // Submit login form
     const handleSubmit = async (event) => {
         event.preventDefault();
         setError("");
 
-        const { identifier, password } = formData;
+        const { identifier, password, rememberMe } = formData;
 
         try {
             setLoading(true);
@@ -51,11 +48,12 @@ const useLogin = () => {
                     ? { email: identifier }
                     : { username: identifier }),
                 password,
+                rememberMe,
             };
 
             const response = await authService.login(credentials);
 
-            setUser(response.data.data.user);
+            setUser(response.data.user);
 
             navigate(location.state?.from?.pathname || "/chat", {
                 replace: true,
