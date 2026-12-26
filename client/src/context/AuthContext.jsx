@@ -24,7 +24,7 @@ export const AuthProvider = ({ children }) => {
       try {
         const response = await authService.getCurrentUser();
 
-        setUser(response.data.data);
+        setUser(response.data);
       } catch {
         setUser(null);
       } finally {
