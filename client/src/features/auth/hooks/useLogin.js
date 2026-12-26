@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useLocation, useNavigate } from "react-router";
+import useAuth from "../../../hooks/useAuth.js";
 
 import { authService } from "../services/auth.service";
 
@@ -9,6 +10,8 @@ const INITIAL_FORM_DATA = {
 };
 
 const useLogin = () => {
+    const { setUser } = useAuth();
+
     const navigate = useNavigate();
     const location = useLocation();
 
@@ -50,7 +53,9 @@ const useLogin = () => {
                 password,
             };
 
-            await authService.login(credentials);
+            const response = await authService.login(credentials);
+
+            setUser(response.data.data.user);
 
             navigate(location.state?.from?.pathname || "/chat", {
                 replace: true,

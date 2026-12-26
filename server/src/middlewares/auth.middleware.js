@@ -1,3 +1,4 @@
+
 import jwt from "jsonwebtoken";
 import { User } from "../models/User.model.js";
 import { ApiError } from "../utils/ApiError.util.js";
@@ -11,12 +12,14 @@ const verifyJWT = asyncHandler(async (req, res, next) => {
       req.cookies?.accessToken ??
       req.header("Authorization")?.replace("Bearer ", "");
 
-    //console.log(token);
     if (!token) {
-      throw new ApiError(HTTP_STATUS.UNAUTHORIZED, "Unauthorized request!");
+      throw new ApiError(
+        HTTP_STATUS.UNAUTHORIZED,
+        "Unauthorized request!"
+      );
     }
 
-    const decodedToken = await jwt.verify(token, ENV.JWT_ACCESS_SECRET);
+    const decodedToken = jwt.verify(token, ENV.JWT_ACCESS_SECRET);
 
     const user = await User.findById(decodedToken?._id).select([
       "-password -refreshToken",
@@ -24,14 +27,14 @@ const verifyJWT = asyncHandler(async (req, res, next) => {
 
     if (!user) {
       throw new ApiError(
-        HTTP_STATUS.BAD_REQUEST,
+        HTTP_STATUS.UNAUTHORIZED,
         "Invalid or expired access token"
       );
     }
 
     if (decodedToken.sessionVersion !== user.sessionVersion) {
       throw new ApiError(
-        HTTP_STATUS.BAD_REQUEST,
+        HTTP_STATUS.UNAUTHORIZED,
         "Session expired. Please login again."
       );
     }
@@ -39,9 +42,13 @@ const verifyJWT = asyncHandler(async (req, res, next) => {
     req.user = user;
     next();
   } catch (error) {
+    if (error instanceof ApiError) {
+      throw error;
+    }
+
     throw new ApiError(
-      HTTP_STATUS.BAD_REQUEST,
-      error?.message || "Invalid or expired access token!"
+      HTTP_STATUS.UNAUTHORIZED,
+      "Invalid or expired access token!"
     );
   }
 });
