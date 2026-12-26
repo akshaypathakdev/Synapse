@@ -1,10 +1,15 @@
-import { ThemeProvider } from "./context/ThemeContext";
-import AppRoutes from "./routes/AppRoutes";
+import { ThemeProvider } from "./context/ThemeContext.jsx";
+import { AuthProvider } from "./context/AuthContext.jsx";
+
+import AppRoutes from "./routes/AppRoutes.jsx";
 
 const App = () => {
   return (
     <ThemeProvider>
-      <AppRoutes />
+      <AuthProvider>
+        <AppRoutes />
+      </AuthProvider>
+      return context;
     </ThemeProvider>
   );
 };
